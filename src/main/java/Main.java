@@ -10,7 +10,7 @@ public class Main extends GameApp {
     private Coin[] coins;
     private int points;
     private boolean won;
-    private Label scoreLabel;
+    private ScoreDisplay score;
     private Label message;
 
     @Override public void settings() {
@@ -20,11 +20,11 @@ public class Main extends GameApp {
 
     @Override public void setup() {
         input = new PlayerInput(this);
-        scoreLabel = new Label("");
+        score = new ScoreDisplay();
         message = new Label("");
         var restartButton = new Button("Restart");
         restartButton.onClick(() -> restart());
-        controls(new Row(12, scoreLabel, message, restartButton));
+        controls(new Row(12, score.view(), message, restartButton));
         restart();
     }
 
@@ -35,7 +35,7 @@ public class Main extends GameApp {
         };
         points = 0;
         won = false;
-        scoreLabel.setText("Score: 0");
+        score.setScore(points);
         message.setText("Collect all " + coins.length + " coins.");
         showGame();
     }
@@ -50,7 +50,7 @@ public class Main extends GameApp {
             if (!each.isCollected() && each.touches(player)) {
                 each.collect();
                 points++;
-                scoreLabel.setText("Score: " + points);
+                score.setScore(points);
             }
         }
         if (points == coins.length) {
