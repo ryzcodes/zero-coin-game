@@ -1,16 +1,16 @@
 import zero.Color;
 import zero.GameApp;
+import zero.Key;
 import zero.ui.Button;
 import zero.ui.Label;
 import zero.ui.Row;
 
 public class Main extends GameApp {
     private Player player;
-    private PlayerInput input;
     private Coin[] coins;
     private int points;
     private boolean won;
-    private ScoreDisplay score;
+    private Label scoreLabel;
     private Label message;
 
     @Override public void settings() {
@@ -19,12 +19,11 @@ public class Main extends GameApp {
     }
 
     @Override public void setup() {
-        input = new PlayerInput(this);
-        score = new ScoreDisplay();
+        scoreLabel = new Label("");
         message = new Label("");
         var restartButton = new Button("Restart");
         restartButton.onClick(() -> restart());
-        controls(new Row(12, score.view(), message, restartButton));
+        controls(new Row(12, scoreLabel, message, restartButton));
         restart();
     }
 
@@ -35,22 +34,26 @@ public class Main extends GameApp {
         };
         points = 0;
         won = false;
-        score.setScore(points);
+        scoreLabel.setText("Score: 0");
         message.setText("Collect all " + coins.length + " coins.");
         showGame();
     }
 
     @Override public void update(double seconds) {
         if (won) return;
-        int horizontal = input.horizontal();
-        int vertical = input.vertical();
+        int horizontal = 0;
+        int vertical = 0;
+        if (keyDown(Key.LEFT)) horizontal--;
+        if (keyDown(Key.RIGHT)) horizontal++;
+        if (keyDown(Key.UP)) vertical--;
+        if (keyDown(Key.DOWN)) vertical++;
         player.update(horizontal, vertical, seconds, width(), height());
 
         for (Coin each : coins) {
             if (!each.isCollected() && each.touches(player)) {
                 each.collect();
                 points++;
-                score.setScore(points);
+                scoreLabel.setText("Score: " + points);
             }
         }
         if (points == coins.length) {
